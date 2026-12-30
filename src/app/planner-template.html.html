@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The 14-Day Active Recall Exam Planner</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: {
+              50: '#FCFBF7',
+              100: '#F4EFE4',
+              200: '#E8E0D0',
+              300: '#D4C8B2',
+              400: '#B8A88C',
+            },
+            forest: {
+              950: '#06140D',
+              900: '#0D261A',
+              800: '#153827',
+              700: '#1E4E37',
+              600: '#2B664A',
+              100: '#D9E8E0',
+              50: '#ECF4EF',
+            }
+          },
+          fontFamily: {
+            serif: ['Playfair Display', 'Georgia', 'serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html { max-width: 100%; overflow-x: clip; scroll-behavior: smooth; }
+    body {
+      background: radial-gradient(circle at top, #102d1f 0%, #06140d 58%);
+      color: #0D261A;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      font-weight: 600;
+      -webkit-tap-highlight-color: transparent;
+      max-width: 100%;
+      overflow-x: clip;
+      margin: 0;
+    }
+    .planner-container { width: 100%; max-width: 1120px; margin-inline: auto; padding-inline: 1rem; }
+    .font-editorial { font-family: 'Playfair Display', Georgia, serif; }
+    .touch-btn { min-height: 44px; max-width: 100%; }
+    .surface-card {
+      background-color: #FCFBF7;
+      color: #0D261A;
+      border: 1px solid #D4C8B2;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.24);
+      min-width: 0;
+      max-width: 100%;
+    }
+    .blurt-hidden { filter: blur(9px); user-select: none; transition: filter 0.25s ease; }
+    .blurt-visible { filter: blur(0); transition: filter 0.25s ease; }
+    .card-scene { perspective: 1200px; }
+    .card-flipper {
+      transition: transform 0.52s cubic-bezier(0.34, 1.32, 0.64, 1);
+      transform-style: preserve-3d;
+      display: grid;
+    }
+    .card-flipper.flipped { transform: rotateY(180deg); }
+    .card-face {
+      grid-area: 1 / 1;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      min-height: 250px;
+    }
+    .card-face-back { transform: rotateY(180deg); }
+    @keyframes eqPulse { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
+    .eq-bar { animation: eqPulse 0.9s ease-in-out infinite; transform-origin: bottom; }
+    .eq-bar:nth-child(2) { animation-delay: 0.2s; }
+    .eq-bar:nth-child(3) { animation-delay: 0.4s; }
+    body.focus-mode-active .hide-in-focus { display: none !important; }
+    @media print {
+      body * { visibility: hidden; }
+      #report-modal-card, #report-modal-card * { visibility: visible; }
+      #report-modal-card { position: fixed; inset: 0; box-shadow: none; border: none; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-forest-900 selection:text-cream-50">
+
+  <!-- 1. HEADER & TOP NAVIGATION -->
+  <header class="sticky top-0 z-30 w-full max-w-full bg-cream-50/95 backdrop-blur-md border-b border-cream-300 text-forest-950 shadow-sm">
+    <div class="planner-container py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <!-- Brand Block (Properly Closed) -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-11 h-11 rounded-2xl bg-forest-900 text-cream-50 flex items-center justify-center font-editorial font-bold text-lg shadow-sm shrink-0">
+          14
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="font-editorial font-bold text-forest-950 text-lg sm:text-xl leading-tight truncate">
+              Active Recall Studio
+            </h1>
+            <span class="hidden sm:inline-flex text-[10px] font-extrabold uppercase tracking-widest px-2 py-0.5 rounded-full bg-forest-100 text-forest-900 border border-forest-700/20">
+              14-Day System
+            </span>
+          </div>
+          <p class="text-xs font-semibold text-forest-700 truncate">
+            High-retention retrieval, spaced checkpoints, and zero passive rereading.
+          </p>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap min-w-0">
+        <div class="bg-cream-100 border border-cream-300 rounded-full px-3 py-1.5 flex items-center gap-2 min-h-[40px]" title="Completed days out of 14">
+          <div class="w-14 sm:w-20 h-2 bg-cream-200 rounded-full overflow-hidden">
+            <div id="top-progress-fill" class="h-full bg-forest-900 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <span id="top-progress-label" class="text-xs font-extrabold text-forest-950 whitespace-nowrap">0/14 Days</span>
+        </div>
+
+        <div class="hidden md:flex items-center gap-1.5">
+          <span class="bg-cream-100 border border-cream-300 rounded-full px-2.5 py-1.5 text-xs font-extrabold text-forest-950 whitespace-nowrap">
+            Streak <span id="header-streak-label">0d</span>
+          </span>
+          <span class="bg-forest-50 border border-forest-700/25 rounded-full px-2.5 py-1.5 text-xs font-extrabold text-forest-950 whitespace-nowrap">
+            Ready <span id="header-readiness-label">0%</span>
+          </span>
+        </div>
+
+        <button id="sound-toggle-btn" type="button" class="touch-btn px-3 py-1.5 rounded-full border border-cream-300 bg-cream-50 hover:bg-cream-100 text-forest-950 text-xs font-bold flex items-center gap-1.5 transition">
+          <span id="sound-icon">SFX</span>
+          <span id="sound-label">On</span>
+        </button>
+
+        <button id="music-drawer-btn" type="button" class="touch-btn px-3 py-1.5 rounded-full border border-cream-300 bg-cream-50 hover:bg-cream-100 text-forest-950 text-xs font-bold flex items-center gap-1.5 transition">
+          <span id="music-eq" class="hidden items-end gap-0.5 h-3">
+            <span class="eq-bar w-0.5 h-3 bg-forest-950 rounded-full"></span>
+            <span class="eq-bar w-0.5 h-2 bg-forest-950 rounded-full"></span>
+            <span class="eq-bar w-0.5 h-3 bg-forest-950 rounded-full"></span>
+          </span>
+          <span id="music-btn-label">Audio</span>
+        </button>
+
+        <button id="focus-mode-btn" type="button" class="touch-btn px-3 py-1.5 rounded-full border border-cream-300 bg-cream-50 hover:bg-cream-100 text-forest-950 text-xs font-bold flex items-center gap-1.5 transition">
+          <span id="focus-mode-label">Focus</span>
+        </button>
+
+        <button id="open-report-btn" type="button" class="touch-btn px-3 py-1.5 rounded-full border border-cream-300 bg-cream-50 hover:bg-cream-100 text-forest-950 text-xs font-bold flex items-center gap-1.5 transition">
+          <span>Report</span>
+        </button>
+
+        <button id="open-settings-btn" type="button" class="touch-btn px-3 py-1.5 rounded-full border border-cream-300 bg-cream-50 hover:bg-cream-100 text-forest-950 text-xs font-bold flex items-center gap-1.5 transition">
+          <span>Settings</span>
+        </button>
+
+        <button id="timer-drawer-btn" type="button" class="touch-btn bg-forest-900 hover:bg-forest-800 text-cream-50 text-xs font-extrabold px-4 py-1.5 rounded-full flex items-center gap-1.5 transition shadow-sm">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9"></circle>
+            <polyline points="12 7 12 12 15 15"></polyline>
+          </svg>
+          <span id="top-timer-label">Timer</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- AMBIENT SOUNDSCAPE DRAWER -->
+    <div id="music-drawer" class="hidden w-full max-w-full bg-cream-100 border-t border-cream-300">
+      <div class="planner-container py-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-forest-900 mr-1">Soundscape:</span>
+          <button type="button" data-soundscape="brown" class="soundscape-btn touch-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition">Deep Brown Noise</button>
+          <button type="button" data-soundscape="rain" class="soundscape-btn touch-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition">Gentle Rain</button>
+          <button type="button" data-soundscape="lofi" class="soundscape-btn touch-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition">Lo-Fi Pad</button>
+          <button id="music-play-pause-btn" type="button" class="touch-btn px-4 py-1.5 rounded-xl bg-forest-900 hover:bg-forest-800 text-cream-50 text-xs font-extrabold transition">Play Ambient</button>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <label for="music-volume-slider" class="text-xs font-bold text-forest-900">Volume</label>
+          <input id="music-volume-slider" type="range" min="0" max="100" value="45" class="w-28 sm:w-32 accent-forest-900 cursor-pointer" />
+          <span id="music-volume-pct" class="text-xs font-extrabold text-forest-950 w-9">45%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- STUDY TIMER DRAWER -->
+    <div id="timer-drawer" class="hidden bg-forest-950 text-cream-50 border-t border-forest-800">
+      <div class="planner-container py-4 flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-4">
+            <div>
+              <span id="timer-mode-title" class="text-[10px] uppercase tracking-widest text-cream-300 block">25m Focus Session</span>
+              <span id="timer-display" class="font-editorial text-3xl sm:text-4xl font-bold text-cream-50 tracking-tight">25:00</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="timer-start-btn" type="button" class="touch-btn px-4 py-2 rounded-xl bg-cream-50 hover:bg-white text-forest-950 text-xs font-extrabold transition">Start</button>
+              <button id="timer-reset-btn" type="button" class="touch-btn px-3.5 py-2 rounded-xl bg-forest-800 hover:bg-forest-700 text-cream-50 text-xs font-bold transition">Reset</button>
+            </div>
+          </div>
+          <form id="custom-timer-form" class="flex items-center gap-1.5">
+            <label for="custom-timer-mins" class="text-xs text-cream-200 font-semibold">Custom min:</label>
+            <input id="custom-timer-mins" type="number" min="1" max="180" value="15" class="touch-btn w-16 rounded-xl bg-forest-900 border border-forest-700 px-2.5 py-1.5 text-xs font-bold text-cream-50 text-center" />
+            <button type="submit" class="touch-btn px-3 py-1.5 rounded-xl bg-forest-800 hover:bg-forest-700 text-cream-50 text-xs font-extrabold transition">Set</button>
+          </form>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" data-mins="5" data-label="5m Blurt Drill" class="preset-timer-btn touch-btn px-3 py-1.5 rounded-lg bg-forest-800 hover:bg-forest-700 text-cream-50 text-xs font-bold transition">5m Blurt</button>
+          <button type="button" data-mins="10" data-label="10m Speed Run" class="preset-timer-btn touch-btn px-3 py-1.5 rounded-lg bg-forest-800 hover:bg-forest-700 text-cream-50 text-xs font-bold transition">10m Speed</button>
+          <button type="button" data-mins="20" data-label="20m Retrieval Block" class="preset-timer-btn touch-btn px-3 py-1.5 rounded-lg bg-forest-800 hover:bg-forest-700 text-cream-50 text-xs font-bold transition">20m Retrieval</button>
+          <button type="button" data-mins="25" data-label="25m Focus Session" class="preset-timer-btn touch-btn px-3 py-1.5 rounded-lg bg-forest-800 hover:bg-forest-700 text-cream-50 text-xs font-bold transition">25m Focus</button>
+          <button type="button" data-mins="30" data-label="30m Mock Exam" class="preset-timer-btn touch-btn px-3 py-1.5 rounded-lg bg-forest-800 hover:bg-forest-700 text-cream-50 text-xs font-bold transition">30m Mock</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="planner-container flex-1 py-5 sm:py-7">
+  <!-- First-visit / dismissible Welcome -->
+  <section id="welcome-banner" class="surface-card rounded-3xl p-4 sm:p-5 mb-5 border-l-4 border-l-[#C8A96A] flex flex-wrap items-center justify-between gap-3">
+    <div class="space-y-0.5 min-w-0">
+      <p class="text-[11px] font-extrabold uppercase tracking-widest text-forest-700">Welcome Back</p>
+      <h2 class="font-editorial text-lg sm:text-xl font-bold text-forest-950">One retrieval block beats an hour of rereading.</h2>
+      <p id="welcome-subtext" class="text-xs text-forest-800">Pick a day, run your recall check, and take real rest breaks.</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <button id="btn-welcome-start" type="button" class="touch-btn px-4 py-2 rounded-xl bg-forest-900 text-cream-50 text-xs font-extrabold">Resume Mission</button>
+      <button id="btn-welcome-dismiss" type="button" class="touch-btn px-3 py-2 rounded-xl border border-cream-300 bg-cream-100 text-forest-950 text-xs font-bold">Dismiss</button>
+    </div>
+  </section>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <!-- Left Desk: Grid + Mission -->
+    <div class="lg:col-span-7 space-y-5 min-w-0">
+      <!-- Move #fourteen-day-grid section here -->
+      <!-- Move #active-day-mission-card section here -->
+    </div>
+
+    <!-- Right Desk: Due-Today + Toolkit + Mini Test -->
+    <div class="lg:col-span-5 space-y-5 min-w-0 lg:sticky lg:top-24">
+      <section class="surface-card rounded-3xl p-4 flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-forest-950">Due Today</span>
+        <div id="due-today-pills" class="flex flex-wrap gap-1.5 text-xs font-bold"></div>
+      </section>
+      <!-- Move 5-tab toolkit section here + add a "Mini Test" tab button -->
+    </div>
+  </div>
+</main>    
+</section>
+
+
+    <!-- 3. TARGET, COUNTDOWN & TRAFFIC-LIGHT STATS -->
+    <section class="surface-card hide-in-focus rounded-3xl p-4 sm:p-6 space-y-5">
+      <div class="rounded-2xl bg-forest-50 border border-forest-700/20 p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-forest-950">How to Run Each Session</span>
+          <button id="toggle-guide-btn" type="button" class="text-xs font-extrabold text-forest-900 underline underline-offset-2 cursor-pointer">Hide Guide</button>
+        </div>
+        <div id="how-to-use-steps" class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs text-forest-950">
+          <div class="bg-cream-50 border border-cream-300 rounded-xl p-3.5">
+            <span class="font-extrabold block text-forest-950 mb-1">1. Select Today's Mission</span>
+            <span class="text-forest-800 leading-relaxed block">Pick Day 1–14 above, review the target duration, and launch the recommended tool.</span>
+          </div>
+          <div class="bg-cream-50 border border-cream-300 rounded-xl p-3.5">
+            <span class="font-extrabold block text-forest-950 mb-1">2. Test Before Peeking</span>
+            <span class="text-forest-800 leading-relaxed block">Check off steps, audit Red/Yellow/Green topics, and log every missed rule.</span>
+          </div>
+          <div class="bg-cream-50 border border-cream-300 rounded-xl p-3.5">
+            <span class="font-extrabold block text-forest-950 mb-1">3. Lock In One Recall Win</span>
+            <span class="text-forest-800 leading-relaxed block">Record a single takeaway in your daily note, then mark the day complete.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex-1 basis-64 min-w-0 space-y-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-forest-800">Exam Target & Countdown</span>
+            <span id="days-left-badge" class="text-[11px] font-bold bg-forest-100 text-forest-950 px-2.5 py-0.5 rounded-full truncate">30 mins/day • No cramming</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="study-target-input" type="text" placeholder="Subject or exam (e.g., IGCSE Economics, Biology Finals)..." class="touch-btn flex-1 basis-52 min-w-0 bg-cream-50 border border-cream-300 rounded-xl px-3.5 py-2 text-sm font-semibold text-forest-950 focus:outline-none focus:border-forest-900" />
+            <div class="flex items-center gap-1.5">
+              <label for="exam-date-picker" class="text-xs font-bold text-forest-900 shrink-0">Exam Date:</label>
+              <input id="exam-date-picker" type="date" class="touch-btn bg-cream-50 border border-cream-300 rounded-xl px-3 py-2 text-xs font-semibold text-forest-950 focus:outline-none focus:border-forest-900" />
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" data-goto-tab="audit" data-filter="red" class="quick-audit-btn touch-btn px-3.5 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-950 text-xs font-extrabold flex items-center gap-1.5 transition">
+            <span class="w-2.5 h-2.5 rounded-full bg-red-600"></span><span id="stat-red">0</span> Red
+          </button>
+          <button type="button" data-goto-tab="audit" data-filter="yellow" class="quick-audit-btn touch-btn px-3.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-950 text-xs font-extrabold flex items-center gap-1.5 transition">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span><span id="stat-yellow">0</span> Yellow
+          </button>
+          <button type="button" data-goto-tab="audit" data-filter="green" class="quick-audit-btn touch-btn px-3.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-950 text-xs font-extrabold flex items-center gap-1.5 transition">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-700"></span><span id="stat-green">0</span> Green
+          </button>
+        </div>
+      </div>
+
+      <div class="pt-4 border-t border-cream-200 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-4">
+          <div class="flex items-center gap-1.5 text-xs font-extrabold text-forest-950 bg-cream-100 border border-cream-300 px-3.5 py-1.5 rounded-full">
+            <span>Best Streak: <span id="stat-streak">0 Days</span></span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <span class="text-xs font-extrabold text-forest-900 whitespace-nowrap">Readiness Score:</span>
+            <div class="w-28 sm:w-40 h-2.5 bg-cream-200 rounded-full overflow-hidden border border-cream-300">
+              <div id="readiness-bar" class="h-full bg-forest-900 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <span id="readiness-pct" class="text-xs font-extrabold text-forest-950">0%</span>
+          </div>
+        </div>
+        <span class="text-xs font-semibold text-forest-700">Auto-saved locally</span>
+      </div>
+    </section>
+
+    <!-- 4. ACTIVE DAY MISSION CARD -->
+    <section id="active-day-mission-card" class="surface-card rounded-3xl overflow-hidden">
+      <div class="bg-gradient-to-br from-forest-900 via-forest-900 to-forest-950 text-cream-50 p-6 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="card-day-pill" class="text-[11px] font-extrabold uppercase tracking-widest bg-cream-50 text-forest-950 px-3 py-1 rounded-full">DAY 1 OF 14</span>
+            <span id="card-phase-badge" class="text-[11px] font-bold uppercase tracking-widest bg-forest-800 border border-forest-700 text-cream-200 px-3 py-1 rounded-full">PHASE 1 • MAP</span>
+          </div>
+          <span id="card-duration-badge" class="text-xs font-bold text-cream-100 bg-forest-800 border border-forest-700/70 px-3 py-1 rounded-full">30 mins</span>
+        </div>
+        <h2 id="card-day-title" class="font-editorial text-2xl sm:text-3xl font-bold text-cream-50 leading-snug">Day 1: The "Traffic Light" Topic Sort</h2>
+        <div class="mt-4 bg-forest-950/75 border border-forest-700/80 rounded-2xl p-4">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-cream-300 block mb-1">Mission Objective</span>
+          <p id="card-day-goal" class="text-sm font-medium text-cream-50 leading-relaxed"></p>
+        </div>
+      </div>
+
+      <div class="p-5 sm:p-7 space-y-6">
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 id="card-steps-heading" class="text-xs font-extrabold uppercase tracking-wider text-forest-900">DAY 1 ACTION STEPS</h3>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-day-tool-shortcut" type="button" class="px-3.5 py-1.5 rounded-full bg-forest-50 hover:bg-forest-100 border border-forest-700/25 text-forest-950 text-xs font-extrabold transition cursor-pointer">Open Topic Audit →</button>
+              <span id="card-steps-progress" class="text-xs font-extrabold text-forest-900 bg-cream-200 px-3 py-1 rounded-full">0/3 done</span>
+            </div>
+          </div>
+          <div id="day-checklist-container" class="space-y-2.5"></div>
+        </div>
+
+        <div class="rounded-2xl bg-forest-50 border border-forest-700/20 p-4 flex items-start gap-3">
+          <span class="w-6 h-6 rounded-full bg-forest-900 text-cream-50 text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">!</span>
+          <p class="text-xs sm:text-sm text-forest-950 leading-relaxed">
+            <strong id="card-rule-label" class="font-extrabold">Day 1 Rule: </strong>
+            <span id="card-day-rule"></span>
+          </p>
+        </div>
+
+        <div>
+          <label id="daily-reflection-label" for="daily-reflection-input" class="block text-xs font-extrabold uppercase tracking-wider text-forest-900 mb-2">DAY 1 RECALL REFLECTION / WIN</label>
+          <textarea id="daily-reflection-input" rows="2" placeholder="Write one concept you pulled from memory cleanly today..." class="w-full rounded-2xl bg-cream-50 border border-cream-300 p-3.5 text-sm font-medium text-forest-950 focus:outline-none focus:border-forest-900"></textarea>
+        </div>
+
+        <div class="pt-4 border-t border-cream-200 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2 flex-1 sm:flex-initial">
+            <button id="btn-prev-day" type="button" class="touch-btn flex-1 sm:flex-none px-4 py-2.5 rounded-xl border border-cream-300 bg-cream-50 hover:bg-cream-100 text-forest-950 text-xs font-extrabold transition disabled:opacity-40">← Previous Day</button>
+            <button id="btn-next-day" type="button" class="touch-btn flex-1 sm:flex-none px-4 py-2.5 rounded-xl border border-cream-300 bg-cream-50 hover:bg-cream-100 text-forest-950 text-xs font-extrabold transition disabled:opacity-40">Next Day →</button>
+          </div>
+          <button id="btn-complete-day" type="button" class="touch-btn w-full sm:w-auto px-6 py-3 rounded-xl bg-forest-900 hover:bg-forest-800 text-cream-50 text-sm font-extrabold transition shadow-sm flex items-center justify-center gap-2">
+            <span id="btn-complete-icon">✓</span>
+            <span id="btn-complete-text">Mark Day 1 Complete</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. FIVE INTERACTIVE STUDY TABS -->
+    <section class="surface-card rounded-3xl overflow-hidden">
+      <div class="bg-cream-100 border-b border-cream-300 p-2 grid grid-cols-2 sm:grid-cols-5 gap-1.5">
+        <button type="button" data-toolkit-tab="audit" class="toolkit-nav-btn touch-btn px-3 py-2.5 rounded-xl text-xs font-extrabold transition text-center">Topic Audit</button>
+        <button type="button" data-toolkit-tab="flashcards" class="toolkit-nav-btn touch-btn px-3 py-2.5 rounded-xl text-xs font-extrabold transition text-center">Flashcards</button>
+        <button type="button" data-toolkit-tab="blurting" class="toolkit-nav-btn touch-btn px-3 py-2.5 rounded-xl text-xs font-extrabold transition text-center">Blurt & Feynman</button>
+        <button type="button" data-toolkit-tab="mistakes" class="toolkit-nav-btn touch-btn px-3 py-2.5 rounded-xl text-xs font-extrabold transition text-center">Mistake Log</button>
+        <button type="button" data-toolkit-tab="backup" class="toolkit-nav-btn touch-btn px-3 py-2.5 rounded-xl text-xs font-extrabold transition text-center">AI & Backup</button>
+      </div>
+
+      <!-- TAB 1: AUDIT -->
+      <div id="tab-view-audit" class="toolkit-view p-5 sm:p-7 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="font-editorial text-xl sm:text-2xl font-bold text-forest-950">Topic Audit & Spaced Tracker</h3>
+            <p class="text-xs sm:text-sm text-forest-700 mt-0.5">Tag confidence (Red / Yellow / Green) and check off Day 3, Day 7, and Day 12 reviews.</p>
+          </div>
+          <select id="topic-status-filter" class="touch-btn rounded-xl bg-cream-50 border border-cream-300 px-3.5 py-2 text-xs font-extrabold text-forest-950">
+            <option value="all">Filter: All Topics</option>
+            <option value="red">Red Only</option>
+            <option value="yellow">Yellow Only</option>
+            <option value="green">Green Only</option>
+          </select>
+        </div>
+
+        <form id="form-add-topic" class="flex flex-wrap gap-2.5">
+          <input id="input-topic-title" type="text" placeholder="Add syllabus topic (e.g., Price Elasticity of Demand)..." required class="touch-btn flex-1 basis-52 min-w-0 rounded-xl bg-cream-50 border border-cream-300 px-3.5 py-2.5 text-sm font-medium text-forest-950 focus:outline-none focus:border-forest-900" />
+          <select id="select-topic-status" class="touch-btn rounded-xl bg-cream-50 border border-cream-300 px-3.5 py-2.5 text-sm font-bold text-forest-950">
+            <option value="red">Red (Focus First)</option>
+            <option value="yellow">Yellow (Shaky)</option>
+            <option value="green">Green (Mastered)</option>
+          </select>
+          <button type="submit" class="touch-btn px-5 py-2.5 rounded-xl bg-forest-900 hover:bg-forest-800 text-cream-50 text-sm font-extrabold transition">+ Add Topic</button>
+        </form>
+        <div id="audit-topics-list" class="space-y-2.5"></div>
+      </div>
+
+      <!-- TAB 2: FLASHCARDS -->
+      <div id="tab-view-flashcards" class="toolkit-view hidden p-5 sm:p-7 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="font-editorial text-xl sm:text-2xl font-bold text-forest-950">Active Recall Flashcards</h3>
+            <p class="text-xs sm:text-sm text-forest-700 mt-0.5">Type your answer first, flip to verify your guess, and rate recall.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-fc-shuffle" type="button" class="touch-btn px-3.5 py-2 rounded-xl border border-cream-300 bg-cream-50 hover:bg-cream-100 text-forest-950 text-xs font-extrabold transition">Shuffle</button>
+            <select id="flashcard-deck-filter" class="touch-btn rounded-xl bg-cream-50 border border-cream-300 px-3.5 py-2 text-xs font-extrabold text-forest-950">
+              <option value="all">All Decks</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="bg-cream-100 border border-cream-300 rounded-2xl p-4 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label for="flashcard-self-test-input" class="text-xs font-extrabold uppercase tracking-wider text-forest-900">Self-Test Answer (Optional)</label>
+            <button id="btn-fc-toggle-hint" type="button" class="text-xs font-extrabold text-forest-900 underline underline-offset-2 cursor-pointer">Show Hint</button>
+          </div>
+          <p id="fc-hint-banner" class="hidden text-xs bg-forest-50 border border-forest-700/20 text-forest-950 rounded-xl px-3.5 py-2">Hint: <span id="fc-hint-text"></span></p>
+          <input id="flashcard-self-test-input" type="text" placeholder="Type what you remember before flipping..." class="touch-btn w-full rounded-xl bg-cream-50 border border-cream-300 px-3.5 py-2 text-sm text-forest-950" />
+        </div>
+
+        <div class="card-scene">
+          <div id="flashcard-flipper" class="card-flipper relative w-full cursor-pointer">
+            <div class="card-face rounded-3xl bg-gradient-to-br from-forest-900 to-forest-950 text-cream-50 p-6 sm:p-8 flex flex-col justify-between shadow-md">
+              <div class="flex justify-between items-center text-xs text-cream-300">
+                <span id="fc-deck-tag" class="bg-forest-800 border border-forest-700 px-3 py-1 rounded-full font-bold">General</span>
+                <span id="fc-position-label" class="font-semibold">Card 1 of 1</span>
+              </div>
+              <p id="fc-front-question" class="font-editorial text-xl sm:text-2xl text-center leading-snug my-5 break-words">Question prompt</p>
+              <p class="text-center text-xs text-cream-300">Tap card or Flip Card to check answer</p>
+            </div>
+            <div class="card-face card-face-back rounded-3xl bg-cream-50 border-2 border-forest-900 text-forest-950 p-6 sm:p-8 flex flex-col justify-between shadow-md">
+              <div class="flex justify-between items-center text-xs">
+                <span class="font-extrabold uppercase tracking-wider text-forest-800">Answer</span>
+                <span id="fc-mastery-tag" class="px-3 py-0.5 rounded-full bg-cream-200 font-bold">Active</span>
+              </div>
+              <div class="my-4 text-center space-y-2.5">
+                <p id="fc-back-answer" class="text-base sm:text-lg font-extrabold text-forest-950 leading-relaxed break-words">Answer text</p>
+                <p id="fc-back-notes" class="hidden text-xs text-forest-800 bg-forest-50 border border-forest-700/20 rounded-xl px-3.5 py-2 break-words"></p>
+                <p id="fc-user-guess-box" class="hidden text-xs text-forest-900 bg-cream-200 rounded-xl px-3.5 py-2 break-words">Your self-test guess: <span id="fc-user-guess-text" class="font-bold"></span></p>
+              </div>
+              <p class="text-center text-xs text-forest-700 font-semibold">Rate your retrieval below</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2">
+          <button id="btn-fc-prev" type="button" class="touch-btn px-4 py-2 rounded-xl border border-cream-300 bg-cream-50 hover:bg-cream-100 text-forest-950 text-xs font-extrabold">← Prev</button>
+          <span id="fc-queue-summary" class="text-xs font-bold text-forest-800 text-center">0 Still Struggling • 0 Mastered</span>
+          <button id="btn-fc-next" type="button" class="touch-btn px-4 py-2 rounded-xl border border-cream-300 bg-cream-50 hover:bg-cream-100 text-forest-950 text-xs font-extrabold">Next →</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2">
+          <button id="btn-fc-flip" type="button" class="touch-btn px-3 py-2.5 rounded-xl border border-cream-300 bg-cream-50 hover:bg-cream-100 text-forest-950 text-xs font-extrabold">Flip Card</button>
+          <button id="btn-fc-struggling" type="button" class="touch-btn px-3 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-950 text-xs font-extrabold">Still Struggling</button>
+          <button id="btn-fc-got-it" type="button" class="touch-btn px-3 py-2.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 border border-emerald-300 text-emerald-950 text-xs font-extrabold">Got It Right Away</button>
+          <button id="btn-fc-delete" type="button" class="touch-btn px-3 py-2.5 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-950 text-xs font-extrabold">Delete Card</button>
+        </div>
+
+        <form id="form-add-flashcard" class="pt-5 border-t border-cream-200 space-y-3">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-forest-900">+ Add Flashcard</h4>
+          <div class="flex flex-wrap gap-2.5">
+            <input id="input-fc-deck" type="text" placeholder="Deck (e.g., Economics)" class="touch-btn flex-1 basis-40 min-w-0 rounded-xl bg-cream-50 border border-cream-300 px-3.5 py-2 text-sm text-forest-950" />
+            <input id="input-fc-question" type="text" placeholder="Question (Front)..." required class="touch-btn flex-[2] basis-60 min-w-0 rounded-xl bg-cream-50 border border-cream-300 px-3.5 py-2 text-sm text-forest-950" />
+          </div>
+          <div class="flex flex-wrap gap-2.5">
+            <input id="input-fc-answer" type="text" placeholder="Answer (Back)..." required class="touch-btn flex-1 basis-52 min-w-0 rounded-xl bg-cream-50 border border-cream-300 px-3.5 py-2 text-sm text-forest-950" />
+            <input id="input-fc-hint" type="text" placeholder="Optional hint..." class="touch-btn flex-1 basis-48 min-w-0 rounded-xl bg-cream-50 border border-cream-300 px-3.5 py-2 text-sm text-forest-950" />
+            <button type="submit" class="touch-btn px-5 py-2.5 rounded-xl bg-forest-900 hover:bg-forest-800 text-cream-50 text-sm font-extrabold">+ Add Card</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- TAB 3: BLURT & FEYNMAN -->
+      <div id="tab-view-blurting" class="toolkit-view hidden p-5 sm:p-7 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="font-editorial text-xl sm:text-2xl font-bold text-forest-950">Blurt & Feynman Worksheet</h3>
+            <p class="text-xs sm:text-sm text-forest-700 mt-0.5">Brain-dump from memory, explain plainly, then record Red-Pen gaps.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-start-5m-blurt" type="button" class="touch-btn px-3.5 py-2 rounded-xl bg-forest-900 hover:bg-forest-800 text-cream-50 text-xs font-extrabold">Start 5-Min Blurt</button>
+            <button id="btn-toggle-blurt-blur" type="button" class="touch-btn px-3.5 py-2 rounded-xl border border-cream-300 bg-cream-100 hover:bg-cream-200 text-forest-950 text-xs font-extrabold">Hide Text</button>
+          </div>
+        </div>
+        <input id="input-blurt-topic" type="text" placeholder="Topic name..." class="touch-btn w-full rounded-xl bg-cream-50 border border-cream-300 px-3.5 py-2.5 text-sm font-semibold text-forest-950" />
+        <div>
+          <label for="textarea-blurt-dump" class="block text-xs font-extrabold uppercase tracking-wider text-forest-900 mb-1.5">1. Brain-Dump Scratchpad</label>
+          <textarea id="textarea-blurt-dump" rows="4" placeholder="Write everything from memory first..." class="blurt-visible w-full rounded-2xl bg-cream-50 border border-cream-300 p-3.5 text-sm text-forest-950"></textarea>
+        </div>
+        <div>
+          <label for="textarea-feynman-explain" class="block text-xs font-extrabold uppercase tracking-wider text-forest-900 mb-1.5">2. Explain It Simply (Feynman Check)</label>
+          <textarea id="textarea-feynman-explain" rows="3" placeholder="Explain in plain everyday language..." class="w-full rounded-2xl bg-cream-50 border border-cream-300 p-3.5 text-sm text-forest-950"></textarea>
+        </div>
+        <div>
+          <label for="textarea-blurt-gaps" class="block text-xs font-extrabold uppercase tracking-wider text-red-900 mb-1.5">3. Red-Pen Gap Check</label>
+          <textarea id="textarea-blurt-gaps" rows="3" placeholder="What did you miss when checking your notes?" class="w-full rounded-2xl bg-red-50/70 border border-red-200 p-3.5 text-sm text-red-950"></textarea>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-semibold text-forest-700">Saved automatically</span>
+          <button id="btn-clear-blurt" type="button" class="touch-btn px-4 py-2 rounded-xl border border-cream-300 bg-cream-50 hover:bg-cream-100 text-forest-950 text-xs font-extrabold">Clear Worksheet</button>
+        </div>
+      </div>
+
+      <!-- TAB 4: MISTAKES -->
+      <div id="tab-view-mistakes" class="toolkit-view hidden p-5 sm:p-7 space-y-4">
+        <div>
+          <h3 class="font-editorial text-xl sm:text-2xl font-bold text-forest-950">Red-Pen Mistake Log</h3>
+          <p class="text-xs sm:text-sm text-forest-700 mt-0.5">Log missed questions, tag why, write How I'll Fix It, and mark Patched once solved cleanly.</p>
+        </div>
+        <form id="form-add-mistake" class="space-y-2.5 bg-cream-100 border border-cream-300 rounded-2xl p-4">
+          <div class="flex flex-wrap gap-2">
+            <input id="input-mistake-q" type="text" placeholder="Topic or missed exam question..." required class="touch-btn flex-[2] basis-56 min-w-0 rounded-xl bg-cream-50 border border-cream-300 px-3.5 py-2 text-sm text-forest-950" />
+            <select id="select-mistake-reason" class="touch-btn flex-1 basis-40 rounded-xl bg-cream-50 border border-cream-300 px-3 py-2 text-xs font-extrabold text-forest-950">
+              <option value="Memory Gap">Memory Gap</option>
+              <option value="Misread Question">Misread Question</option>
+              <option value="Formula / Rule Error">Formula / Rule Error</option>
+              <option value="Time Pressure">Time Pressure</option>
+            </select>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <input id="input-mistake-fix" type="text" placeholder="How I'll Fix It..." required class="touch-btn flex-1 basis-52 min-w-0 rounded-xl bg-cream-50 border border-cream-300 px-3.5 py-2 text-sm text-forest-950" />
+            <button type="submit" class="touch-btn px-5 py-2.5 rounded-xl bg-forest-900 hover:bg-forest-800 text-cream-50 text-sm font-extrabold">+ Log Mistake</button>
+          </div>
+        </form>
+        <div id="mistake-entries-list" class="space-y-2.5"></div>
+      </div>
+
+      <!-- TAB 5: AI & BACKUP -->
+      <div id="tab-view-backup" class="toolkit-view hidden p-5 sm:p-7 space-y-6">
+        <div class="space-y-3">
+          <h3 class="font-editorial text-xl sm:text-2xl font-bold text-forest-950">Active Recall AI Prompts</h3>
+          <div id="ai-prompts-container" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+        <div class="pt-5 border-t border-cream-200 space-y-3">
+          <h4 class="font-editorial text-lg font-bold text-forest-950">Backup, Restore & Safe Reset</h4>
+         <div class="pt-5 border-t border-cream-200 space-y-3">
+  <h4 class="font-editorial text-lg font-bold text-forest-950">Backup, Restore & Safe Reset</h4>
+  <p class="text-xs text-forest-800 leading-relaxed">
+    Progress saves automatically in this browser on this device. Use a JSON backup before switching phones, clearing browser data, or using private browsing.
+  </p>
+  <div class="flex flex-wrap items-center gap-2.5">
+    <button id="btn-download-backup" type="button" class="touch-btn px-4 py-2.5 rounded-xl bg-forest-900 hover:bg-forest-800 text-cream-50 text-xs font-extrabold">Download Backup (.json)</button>
+    <label class="touch-btn px-4 py-2.5 rounded-xl border border-cream-300 bg-cream-50 hover:bg-cream-100 text-forest-950 text-xs font-extrabold cursor-pointer inline-flex items-center">
+      Restore Backup (.json)
+      <input id="input-restore-backup" type="file" accept=".json,application/json" class="hidden" />
+    </label>
+    <button id="btn-clear-samples" type="button" class="touch-btn px-4 py-2.5 rounded-xl border border-cream-300 bg-cream-100 hover:bg-cream-200 text-forest-950 text-xs font-extrabold">Clear Samples</button>
+    <button id="btn-load-samples" type="button" class="touch-btn px-4 py-2.5 rounded-xl border border-cream-300 bg-cream-100 hover:bg-cream-200 text-forest-950 text-xs font-extrabold">Load Samples</button>
+    <button id="btn-reset-all-data" type="button" class="touch-btn px-4 py-2.5 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-950 text-xs font-extrabold">Reset All Data</button>
+  </div>
+  </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- REPORT MODAL -->
+  <div id="report-modal-backdrop" class="hidden fixed inset-0 z-50 bg-forest-950/75 p-3 sm:p-6 flex items-center justify-center overflow-y-auto">
+    <div id="report-modal-card" class="bg-cream-50 border-2 border-forest-900 rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl space-y-5 my-auto">
+      <div class="text-center space-y-1.5">
+        <span class="text-[11px] font-extrabold uppercase tracking-widest text-forest-800 block">14-Day Active Recall Report</span>
+        <h3 id="report-heading" class="font-editorial text-2xl sm:text-3xl font-bold text-forest-950">Your Exam Prep Snapshot</h3>
+        <p id="report-subject-line" class="text-xs sm:text-sm font-bold text-forest-800">Subject / Exam: General Exam Prep</p>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        <div class="rounded-2xl bg-cream-100 border border-cream-300 p-3 text-center"><span id="rep-days" class="font-editorial text-2xl font-bold text-forest-950 block">0/14</span><span class="text-xs text-forest-800">Days Done</span></div>
+        <div class="rounded-2xl bg-cream-100 border border-cream-300 p-3 text-center"><span id="rep-streak" class="font-editorial text-2xl font-bold text-forest-950 block">0 Days</span><span class="text-xs text-forest-800">Best Streak</span></div>
+        <div class="rounded-2xl bg-cream-100 border border-cream-300 p-3 text-center"><span id="rep-readiness" class="font-editorial text-2xl font-bold text-emerald-900 block">0%</span><span class="text-xs text-forest-800">Readiness</span></div>
+        <div class="rounded-2xl bg-cream-100 border border-cream-300 p-3 text-center"><span id="rep-topics-breakdown" class="font-extrabold text-sm text-forest-950 block mt-1.5">0R • 0Y • 0G</span><span class="text-xs text-forest-800 block mt-1">Topics</span></div>
+        <div class="rounded-2xl bg-cream-100 border border-cream-300 p-3 text-center"><span id="rep-cards-mastered" class="font-editorial text-xl font-bold text-forest-950 block">0/0</span><span class="text-xs text-forest-800">Mastered</span></div>
+        <div class="rounded-2xl bg-cream-100 border border-cream-300 p-3 text-center"><span id="rep-mistakes-patched" class="font-editorial text-xl font-bold text-forest-950 block">0/0</span><span class="text-xs text-forest-800">Patched</span></div>
+      </div>
+      <div class="rounded-2xl bg-cream-100 border border-cream-300 p-4">
+        <span class="text-[11px] font-extrabold uppercase tracking-wider text-forest-900 block mb-1">Latest Recall Win</span>
+        <p id="report-reflection-quote" class="text-xs sm:text-sm italic text-forest-950"></p>
+      </div>
+      <p id="report-encouragement" class="text-xs sm:text-sm text-center text-forest-950 bg-forest-50 border border-forest-700/20 rounded-xl p-3.5"></p>
+      <div class="no-print flex flex-wrap gap-2">
+        <button id="btn-copy-report-summary" type="button" class="touch-btn flex-1 px-4 py-2.5 rounded-xl border border-cream-300 bg-cream-100 text-forest-950 text-xs font-extrabold">Copy Summary</button>
+        <button id="btn-print-report" type="button" class="touch-btn flex-1 px-4 py-2.5 rounded-xl bg-forest-900 text-cream-50 text-xs font-extrabold">Print / Save</button>
+        <button id="btn-close-report" type="button" class="touch-btn px-4 py-2.5 rounded-xl border border-cream-300 bg-cream-100 text-forest-950 text-xs font-extrabold">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settings-modal-backdrop" class="hidden fixed inset-0 z-50 bg-forest-950/75 p-3 sm:p-6 flex items-center justify-center overflow-y-auto">
+    <div id="settings-modal-card" class="bg-cream-50 border-2 border-forest-900 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl space-y-5 my-auto">
+      <div class="flex items-center justify-between border-b border-cream-200 pb-3.5">
+        <div>
+          <span class="text-[11px] font-extrabold uppercase tracking-widest text-forest-800 block">Preferences</span>
+          <h3 class="font-editorial text-2xl font-bold text-forest-950">Planner Settings</h3>
+        </div>
+        <button id="btn-close-settings-top" type="button" class="w-9 h-9 rounded-xl border border-cream-300 bg-cream-100 text-forest-950 font-bold">✕</button>
+      </div>
+      <div class="space-y-4 text-sm">
+        <div>
+          <label for="settings-subject-input" class="block text-xs font-extrabold uppercase tracking-wider text-forest-900 mb-1">Subject or Exam Name</label>
+          <input id="settings-subject-input" type="text" class="touch-btn w-full rounded-xl bg-cream-100 border border-cream-300 px-3.5 py-2 text-forest-950" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="settings-exam-date" class="block text-xs font-extrabold uppercase tracking-wider text-forest-900 mb-1">Exam Date</label>
+            <input id="settings-exam-date" type="date" class="touch-btn w-full rounded-xl bg-cream-100 border border-cream-300 px-3 py-2 text-xs text-forest-950" />
+          </div>
+          <div>
+            <label for="settings-daily-mins" class="block text-xs font-extrabold uppercase tracking-wider text-forest-900 mb-1">Daily Target (Minutes)</label>
+            <input id="settings-daily-mins" type="number" min="5" max="240" value="30" class="touch-btn w-full rounded-xl bg-cream-100 border border-cream-300 px-3 py-2 font-bold text-forest-950" />
+          </div>
+        </div>
+        <div class="bg-cream-100 border border-cream-300 rounded-2xl p-3.5 space-y-2.5">
+          <label class="flex items-center justify-between cursor-pointer"><span class="text-xs font-bold text-forest-950">Gentle Sound Effects</span><input id="settings-sound-toggle" type="checkbox" class="w-4 h-4 accent-forest-900" /></label>
+          <label class="flex items-center justify-between cursor-pointer"><span class="text-xs font-bold text-forest-950">Show Session Guide</span><input id="settings-guide-toggle" type="checkbox" class="w-4 h-4 accent-forest-900" /></label>
+          <label class="flex items-center justify-between cursor-pointer"><span class="text-xs font-bold text-forest-950">Distraction-Free Focus Mode</span><input id="settings-focus-toggle" type="checkbox" class="w-4 h-4 accent-forest-900" /></label>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="settings-export-btn" type="button" class="touch-btn flex-1 px-3.5 py-2.5 rounded-xl border border-cream-300 bg-cream-100 text-forest-950 text-xs font-extrabold">Export JSON</button>
+          <button id="settings-open-backup-tab-btn" type="button" class="touch-btn flex-1 px-3.5 py-2.5 rounded-xl border border-cream-300 bg-cream-100 text-forest-950 text-xs font-extrabold">AI & Reset</button>
+        </div>
+      </div>
+      <div class="flex justify-end pt-2 border-t border-cream-200">
+        <button id="btn-close-settings-done" type="button" class="touch-btn px-5 py-2.5 rounded-xl bg-forest-900 text-cream-50 text-xs font-extrabold">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-popup" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300 max-w-[92vw]">
+    <div id="toast-message" class="bg-forest-950 text-cream-50 text-xs sm:text-sm font-bold px-4 py-2.5 rounded-full shadow-lg border border-forest-700 truncate">Saved</div>
+  </div>
+
+  <script>
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&")
+        .replace(/</g, "<")
+        .replace(/>/g, ">")
+        .replace(/\x22/g, "&quot;")
+        .replace(/'/g, "'");
+    }
+
+    function copyTextSafe(text, onDone) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(onDone).catch(() => fallbackCopy(text, onDone));
+      } else {
+        fallbackCopy(text, onDone);
+      }
+    }
+    function fallbackCopy(text, onDone) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch {}
+      document.body.removeChild(ta);
+      onDone?.();
+    }
+
+    const CURRICULUM = [
+      { day: 1, phaseHeader: "Phase 1: The Master Topic Audit (Days 1–3)", phaseBadge: "PHASE 1 • MAP", duration: "30 mins", title: 'Day 1: The "Traffic Light" Topic Sort', goal: "Stop wasting time rereading topics you already know. Pinpoint where your effort matters most.", shortcutLabel: "Open Topic Audit →", shortcutAction: { type: "tab", tab: "audit" }, steps: ["Open your syllabus or class outline.", "Add every topic into Topic Audit.", "Tag each topic Red, Yellow, or Green based on closed-book memory."], rule: "Attack Red topics first. Keep Green topics untouched until your Day 7 spaced review." },
+      { day: 2, phaseHeader: "Phase 1: The Master Topic Audit (Days 1–3)", phaseBadge: "PHASE 1 • MAP", duration: "25 mins", title: 'Day 2: The 5-Minute "Blurt" Baseline', goal: "Measure what your brain actually retrieves on a blank sheet before opening notes.", shortcutLabel: "Start 5m Blurt →", shortcutAction: { type: "blurt5m" }, steps: ["Select one Red topic.", "Launch the 5-Min Blurt timer.", "Brain-dump everything, then record missing facts in Red-Pen Gap Check."], rule: "Gaps on Day 2 are data, not failure." },
+      { day: 3, phaseHeader: "Phase 1: The Master Topic Audit (Days 1–3)", phaseBadge: "PHASE 1 • MAP", duration: "25 mins", title: "Day 3: Spaced Repetition Lock-In", goal: "Re-test Day 2's blurt topic before forgetting sets in.", shortcutLabel: "Check Day 3 Reviews →", shortcutAction: { type: "tab", tab: "audit" }, steps: ["Recall yesterday's topic without notes.", "Check off Day 3 review boxes in Topic Audit.", "Run one 5-minute blurt on a second Red topic."], rule: "Retrieval right before forgetting compounds retention." },
+      { day: 4, phaseHeader: "Phase 2: Active Recall & Feynman (Days 4–7)", phaseBadge: "PHASE 2 • BUILD", duration: "35 mins", title: "Day 4: High-Signal Question Cards", goal: "Turn passive notes into sharp recall prompts.", shortcutLabel: "Open Flashcards →", shortcutAction: { type: "tab", tab: "flashcards" }, steps: ["Pick a Red or Yellow topic.", "Create direct Q&A cards.", "Type your answer before flipping every card."], rule: "Produce the answer—never rely on recognition." },
+      { day: 5, phaseHeader: "Phase 2: Active Recall & Feynman (Days 4–7)", phaseBadge: "PHASE 2 • BUILD", duration: "30 mins", title: "Day 5: Feynman Plain-Language Test", goal: "Expose memorized jargon that collapses under simple explanation.", shortcutLabel: "Open Feynman Box →", shortcutAction: { type: "tab", tab: "blurting" }, steps: ["Pick a confusing mechanism or rule.", "Explain it simply in Section 2.", "Rewrite any step where you hesitated."], rule: "If you cannot simplify it, you do not own it yet." },
+      { day: 6, phaseHeader: "Phase 2: Active Recall & Feynman (Days 4–7)", phaseBadge: "PHASE 2 • BUILD", duration: "30 mins", title: "Day 6: Timed Retrieval — Zero Notes", goal: "Drill flashcards under time pressure and push misses to the front.", shortcutLabel: "Start 20m Retrieval →", shortcutAction: { type: "timer", mins: 20, label: "20m Retrieval Block", tab: "flashcards" }, steps: ["Start 20m Retrieval.", "Test yourself with zero notes.", "Rate cards honestly to re-queue misses."], rule: "Struggling cards earn the reps; mastered cards wait." },
+      { day: 7, phaseHeader: "Phase 2: Active Recall & Feynman (Days 4–7)", phaseBadge: "PHASE 2 • BUILD", duration: "35 mins", title: "Day 7: Weekly Confidence Audit", goal: "Upgrade topics only when closed-book recall proves it.", shortcutLabel: "Update Topic Colors →", shortcutAction: { type: "tab", tab: "audit" }, steps: ["Test Days 1–6 topics from memory.", "Upgrade verified topics to Yellow/Green.", "Check off Day 7 review boxes."], rule: "Evidence upgrades status—never wishful thinking." },
+      { day: 8, phaseHeader: "Phase 3: Practice & Mistake Loops (Days 8–11)", phaseBadge: "PHASE 3 • TEST", duration: "35 mins", title: "Day 8: Closed-Book Practice Block", goal: "Simulate exam prompts before checking mark schemes.", shortcutLabel: "Start 25m Practice →", shortcutAction: { type: "timer", mins: 25, label: "25m Practice Block" }, steps: ["Select 3–5 exam questions.", "Run a 25m timer with notes away.", "Finish every attempt before grading."], rule: "Friction now prevents panic in the exam hall." },
+      { day: 9, phaseHeader: "Phase 3: Practice & Mistake Loops (Days 8–11)", phaseBadge: "PHASE 3 • TEST", duration: "35 mins", title: 'Day 9: The "Red Pen" Correction Loop', goal: "Convert every missed question into a permanent fix rule.", shortcutLabel: "Open Mistake Log →", shortcutAction: { type: "tab", tab: "mistakes" }, steps: ["Grade Day 8 attempts.", "Log every miss + How I'll Fix It.", "Re-solve each miss independently."], rule: "One logged rule kills repeating errors." },
+      { day: 10, phaseHeader: "Phase 3: Practice & Mistake Loops (Days 8–11)", phaseBadge: "PHASE 3 • TEST", duration: "35 mins", title: "Day 10: Mixed-Topic Interleaving", goal: "Train cue recognition across multiple topics.", shortcutLabel: "Drill Flashcards →", shortcutAction: { type: "tab", tab: "flashcards" }, steps: ["Shuffle across 2–3 decks or topics.", "Answer without knowing the topic label first.", "Log cue-selection slips."], rule: "Interleaving mirrors the real exam." },
+      { day: 11, phaseHeader: "Phase 3: Practice & Mistake Loops (Days 8–11)", phaseBadge: "PHASE 3 • TEST", duration: "30 mins", title: "Day 11: Controlled Speed Run", goal: "Build pacing while protecting accuracy.", shortcutLabel: "Start 10m Speed →", shortcutAction: { type: "timer", mins: 10, label: "10m Speed Run" }, steps: ["Pick familiar prompts.", "Run 10m Speed timer.", "Tag Time Pressure errors in Mistake Log."], rule: "Accuracy first; speed is a byproduct." },
+      { day: 12, phaseHeader: "Phase 4: Mock Exam & Consolidation (Days 12–14)", phaseBadge: "PHASE 4 • LOCK IN", duration: "35 mins", title: "Day 12: Mini Mock & Day 12 Reviews", goal: "Execute a calm timed block and verify spaced checkpoints.", shortcutLabel: "Start 30m Mock →", shortcutAction: { type: "timer", mins: 30, label: "30m Mock Exam" }, steps: ["Run 30m Mock timer.", "Check off Day 12 review boxes.", "Log any new misses."], rule: "Treat the mock like a rehearsal, not a verdict." },
+      { day: 13, phaseHeader: "Phase 4: Mock Exam & Consolidation (Days 12–14)", phaseBadge: "PHASE 4 • LOCK IN", duration: "25 mins", title: "Day 13: Patching Final Cracks", goal: "Close open Mistake Log items and shaky cards.", shortcutLabel: "Patch Mistakes →", shortcutAction: { type: "tab", tab: "mistakes" }, steps: ["Review open Mistake Log entries.", "Do a quick blurt on your #1 gap.", "Mark Patched once verified."], rule: "No new chapters—only surgical repair." },
+      { day: 14, phaseHeader: "Phase 4: Mock Exam & Consolidation (Days 12–14)", phaseBadge: "PHASE 4 • LOCK IN", duration: "15 mins", title: "Day 14: Calm Consolidation & Sleep", goal: "Protect recall quality with light review and early rest.", shortcutLabel: "View Report →", shortcutAction: { type: "report" }, steps: ["Skim your Fix Rules and key cards.", "Pack ID, pens, calculator, and alarm.", "Sleep early."], rule: "Rest locks retrieval pathways in place." }
+    ];
+
+    const AI_PROMPTS = [
+      { title: "Notes → Active Recall Questions", prompt: "Turn these notes into 8 short-answer active recall questions. List all questions first, then answers below a divider:\n\n[PASTE NOTES HERE]" },
+      { title: "Feynman Gap Audit", prompt: "Critique my simple explanation for missing steps, hidden jargon, or logic leaps, then ask 2 recall questions:\n\nTopic: [TOPIC]\nExplanation: [PASTE HERE]" },
+      { title: "Missed Question → Fix Rule", prompt: "Diagnose why my answer failed, write a 1-line Fix Rule, and generate 2 similar practice questions:\n\nQuestion: [Q]\nMy Answer: [A]\nCorrect: [C]" },
+      { title: "Mixed Interleaving Set", prompt: "Create 6 mixed-topic exam questions in shuffled order with answers hidden at the bottom:\n\nTopics: [LIST HERE]" }
+    ];
+
+    const SAMPLE_TOPICS = [
+      { id: "tp_1", title: "Core Definitions & Terminology", status: "green", d3: true, d7: false, d12: false },
+      { id: "tp_2", title: "Worked Examples & Exceptions", status: "yellow", d3: false, d7: false, d12: false },
+      { id: "tp_3", title: "Formulas, Proofs & Derivations", status: "red", d3: false, d7: false, d12: false }
+    ];
+
+    const SAMPLE_FLASHCARDS = [
+      { id: "fc_1", deck: "Method", question: "Why does active recall beat rereading?", answer: "It forces retrieval from memory, strengthening neural access for exam conditions.", hint: "Output vs. recognition.", mastered: false },
+      { id: "fc_2", deck: "Method", question: "What completes the Red-Pen loop?", answer: "Tagging the cause, writing a Fix Rule, and re-solving independently.", hint: "Cause + rule + retry.", mastered: true }
+    ];
+
+    const STORAGE_KEY = "activeRecallExamPlanner_v6";
+    const DEFAULT_STATE = {
+      activeDay: 1, completedDays: [], checkedSteps: {}, dayNotes: {},
+      studyTarget: "", examDate: "", dailyTargetMins: 30, soundOn: true, guideExpanded: true,
+      activeTab: "audit", topicFilter: "all",
+      topics: JSON.parse(JSON.stringify(SAMPLE_TOPICS)),
+      flashcards: JSON.parse(JSON.stringify(SAMPLE_FLASHCARDS)),
+      currentCardIndex: 0, deckFilter: "all",
+      blurtTopic: "", blurtDump: "", feynmanExplain: "", blurtGaps: "", mistakes: []
+    };
+
+    function cloneDefaultState() { return JSON.parse(JSON.stringify(DEFAULT_STATE)); }
+    function normalizeDayNumber(raw) {
+      const n = Number(raw);
+      if (!Number.isFinite(n) || n < 1) return 1;
+      if (n > 14) return 14;
+      return Math.floor(n);
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return cloneDefaultState();
+        const merged = { ...cloneDefaultState(), ...JSON.parse(raw) };
+        merged.activeDay = normalizeDayNumber(merged.activeDay);
+        merged.completedDays = Array.isArray(merged.completedDays)
+          ? [...new Set(merged.completedDays.map(normalizeDayNumber))].sort((a, b) => a - b)
+          : [];
+        merged.checkedSteps = merged.checkedSteps && typeof merged.checkedSteps === "object" ? merged.checkedSteps : {};
+        merged.dayNotes = merged.dayNotes && typeof merged.dayNotes === "object" ? merged.dayNotes : {};
+        merged.topics = Array.isArray(merged.topics) ? merged.topics : [];
+        merged.flashcards = Array.isArray(merged.flashcards) ? merged.flashcards : [];
+        merged.mistakes = Array.isArray(merged.mistakes) ? merged.mistakes : [];
+        return merged;
+      } catch { return cloneDefaultState(); }
+    }
+
+    let state = loadState();
+    let cardIsFlipped = false, hintShown = false, blurtIsHidden = false, focusModeEnabled = false;
+    function saveState() {
+      try {
+        state.activeDay = normalizeDayNumber(state.activeDay);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {}
+    }
+
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) { const Ctx = window.AudioContext || window.webkitAudioContext; if (Ctx) audioCtx = new Ctx(); }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+    function playSfx(type) {
+      if (!state.soundOn) return;
+      try {
+        const ctx = getAudioCtx(); if (!ctx) return;
+        const now = ctx.currentTime, osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.connect(gain); gain.connect(ctx.destination);
+        const freqs = { tap: [520, 690, 0.065], flip: [340, 510, 0.09], complete: [523.25, 783.99, 0.36], timerEnd: [587.33, 880, 0.55] };
+        const [f1, f2, dur] = freqs[type] || freqs.tap;
+        osc.frequency.setValueAtTime(f1, now); osc.frequency.exponentialRampToValueAtTime(f2, now + dur * 0.7);
+        gain.gain.setValueAtTime(0.05, now); gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.start(now); osc.stop(now + dur);
+      } catch {}
+    }
+
+    let selectedSoundscape = "brown", isAmbientPlaying = false, ambientGain = null, ambientNodes = [], ambientVolume = 0.45;
+    function stopAmbientAudio() {
+      ambientNodes.forEach((n) => { try { n.stop?.(); n.disconnect?.(); } catch {} });
+      ambientNodes = []; try { ambientGain?.disconnect(); } catch {} ambientGain = null; isAmbientPlaying = false; updateMusicUI();
+    }
+    function startAmbientAudio(kind = selectedSoundscape) {
+      stopAmbientAudio(); selectedSoundscape = kind;
+      try {
+        const ctx = getAudioCtx(); if (!ctx) return;
+        ambientGain = ctx.createGain(); ambientGain.gain.setValueAtTime(ambientVolume * 0.35, ctx.currentTime); ambientGain.connect(ctx.destination);
+        const buf = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate), ch = buf.getChannelData(0);
+        let last = 0;
+        for (let i = 0; i < ch.length; i++) { const w = Math.random() * 2 - 1; last = (last + 0.02 * w) / 1.02; ch[i] = last * 2.4; }
+        const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+        const filter = ctx.createBiquadFilter(); filter.type = kind === "rain" ? "bandpass" : "lowpass"; filter.frequency.value = kind === "rain" ? 1100 : 340;
+        src.connect(filter); filter.connect(ambientGain); src.start(); ambientNodes.push(src, filter);
+        isAmbientPlaying = true; updateMusicUI();
+      } catch { isAmbientPlaying = false; updateMusicUI(); }
+    }
+    function updateMusicUI() {
+      const eq = document.getElementById("music-eq"), label = document.getElementById("music-btn-label"), pp = document.getElementById("music-play-pause-btn");
+      if (eq) { eq.classList.toggle("hidden", !isAmbientPlaying); eq.classList.toggle("inline-flex", isAmbientPlaying); }
+      if (label) label.textContent = isAmbientPlaying ? selectedSoundscape.toUpperCase() : "Audio";
+      if (pp) pp.textContent = isAmbientPlaying ? "Pause Ambient" : "Play Ambient";
+      document.querySelectorAll(".soundscape-btn").forEach((b) => {
+        const active = b.dataset.soundscape === selectedSoundscape;
+        b.className = `soundscape-btn touch-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition ${active ? "bg-forest-900 text-cream-50 border-forest-900" : "bg-cream-50 text-forest-950 border-cream-300"}`;
+      });
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const pop = document.getElementById("toast-popup"), tm = document.getElementById("toast-message");
+      if (!pop || !tm) return;
+      tm.textContent = msg;
+      pop.classList.remove("opacity-0", "translate-y-3"); pop.classList.add("opacity-100", "translate-y-0");
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => { pop.classList.add("opacity-0", "translate-y-3"); pop.classList.remove("opacity-100", "translate-y-0"); }, 2200);
+    }
+
+    let timerSeconds = 1500, timerPresetSeconds = 1500, timerInterval = null, timerRunning = false;
+    function syncTimerDisplay() {
+      const f = `${String(Math.floor(timerSeconds / 60)).padStart(2, "0")}:${String(timerSeconds % 60).padStart(2, "0")}`;
+      const td = document.getElementById("timer-display"), tl = document.getElementById("top-timer-label"), tb = document.getElementById("timer-start-btn");
+      if (td) td.textContent = f;
+      if (tl) tl.textContent = timerRunning ? f : "Timer";
+      if (tb) tb.textContent = timerRunning ? "Pause" : "Start";
+    }
+    function toggleTimerRun() {
+      playSfx("tap");
+      if (timerRunning) { clearInterval(timerInterval); timerRunning = false; }
+      else {
+        timerRunning = true;
+        timerInterval = setInterval(() => {
+          if (timerSeconds > 0) { timerSeconds--; syncTimerDisplay(); }
+          else { clearInterval(timerInterval); timerRunning = false; syncTimerDisplay(); playSfx("timerEnd"); showToast("Session complete"); }
+        }, 1000);
+      }
+      syncTimerDisplay();
+    }
+    function resetTimerRun() { playSfx("tap"); clearInterval(timerInterval); timerRunning = false; timerSeconds = timerPresetSeconds; syncTimerDisplay(); }
+    function setTimerMinutes(mins, label) {
+      const m = Math.max(1, Math.min(180, Number(mins) || 25));
+      clearInterval(timerInterval); timerRunning = false; timerPresetSeconds = timerSeconds = m * 60;
+      const mt = document.getElementById("timer-mode-title");
+      if (mt) mt.textContent = label || `${m}m Timer`;
+      syncTimerDisplay();
+    }
+
+    function computeStreak() {
+      if (!state.completedDays.length) return 0;
+      const s = [...state.completedDays].sort((a, b) => a - b);
+      let best = 1, run = 1;
+      for (let i = 1; i < s.length; i++) { run = s[i] === s[i - 1] + 1 ? run + 1 : 1; best = Math.max(best, run); }
+      return best;
+    }
+    function computeReadinessScore() {
+      const dayPts = (state.completedDays.length / 14) * 55;
+      const tC = state.topics.length, g = state.topics.filter((t) => t.status === "green").length, y = state.topics.filter((t) => t.status === "yellow").length;
+      const topicPts = tC ? ((g + y * 0.5) / tC) * 25 : 0;
+      const cC = state.flashcards.length, mC = state.flashcards.filter((c) => c.mastered).length;
+      const cardPts = cC ? (mC / cC) * 10 : 0;
+      const mkC = state.mistakes.length, pC = state.mistakes.filter((m) => m.patched).length;
+      const mistakePts = mkC ? (pC / mkC) * 10 : 10;
+      return Math.min(100, Math.round(dayPts + topicPts + cardPts + mistakePts));
+    }
+
+    function renderHeader() {
+      const done = state.completedDays.length, streak = computeStreak(), score = computeReadinessScore();
+      const fill = document.getElementById("top-progress-fill");
+      if (fill) fill.style.width = `${Math.round((done / 14) * 100)}%`;
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setTxt("top-progress-label", `${done}/14 Days`);
+      setTxt("header-streak-label", `${streak}d`);
+      setTxt("header-readiness-label", `${score}%`);
+      setTxt("sound-label", state.soundOn ? "On" : "Off");
+    }
+
+    function renderActiveDay() {
+      const dayNum = normalizeDayNumber(state.activeDay);
+      state.activeDay = dayNum;
+      const item = CURRICULUM[dayNum - 1];
+      const done = state.completedDays.includes(dayNum);
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+
+      setTxt("card-day-pill", `DAY ${dayNum} OF 14`);
+      setTxt("card-phase-badge", item.phaseBadge);
+      setTxt("card-duration-badge", item.duration);
+      setTxt("card-day-title", item.title);
+      setTxt("card-day-goal", item.goal);
+      setTxt("card-steps-heading", `DAY ${dayNum} ACTION STEPS`);
+      setTxt("btn-day-tool-shortcut", item.shortcutLabel || "Open Topic Audit →");
+      setTxt("card-rule-label", `Day ${dayNum} Rule: `);
+      setTxt("card-day-rule", item.rule);
+      setTxt("daily-reflection-label", `DAY ${dayNum} RECALL REFLECTION / WIN`);
+      setTxt("btn-complete-text", done ? `Day ${dayNum} Completed` : `Mark Day ${dayNum} Complete`);
+
+      const prevBtn = document.getElementById("btn-prev-day");
+      const nextBtn = document.getElementById("btn-next-day");
+      if (prevBtn) prevBtn.disabled = dayNum <= 1;
+      if (nextBtn) nextBtn.disabled = dayNum >= 14;
+
+      const dayChecks = state.checkedSteps[dayNum] || [];
+      const list = document.getElementById("day-checklist-container");
+      if (list) {
+        list.innerHTML = item.steps.map((step, idx) => {
+          const checked = Boolean(dayChecks[idx]);
+          return `
+            <label class="flex items-start gap-3 p-3 rounded-2xl bg-cream-50 border border-cream-300 cursor-pointer hover:bg-cream-100 transition">
+              <input type="checkbox" data-step-idx="${idx}" ${checked ? "checked" : ""} class="mt-0.5 w-4 h-4 accent-forest-900 rounded cursor-pointer" />
+              <span class="text-xs sm:text-sm font-semibold text-forest-950 ${checked ? "line-through opacity-60" : ""}">${escapeHtml(step)}</span>
+            </label>
+          `;
+        }).join("");
+      }
+      setTxt("card-steps-progress", `${dayChecks.filter(Boolean).length}/${item.steps.length} done`);
+
+      const noteEl = document.getElementById("daily-reflection-input");
+      if (noteEl && document.activeElement !== noteEl) {
+        noteEl.value = state.dayNotes[dayNum] || "";
+      }
+    }
+
+    function renderGuideAndTargetBar() {
+      const stepsEl = document.getElementById("how-to-use-steps");
+      if (stepsEl) stepsEl.classList.toggle("hidden", !state.guideExpanded);
+      const toggleBtn = document.getElementById("toggle-guide-btn");
+      if (toggleBtn) toggleBtn.textContent = state.guideExpanded ? "Hide Guide" : "Show Guide";
+
+      const tInp = document.getElementById("study-target-input");
+      if (tInp && document.activeElement !== tInp) tInp.value = state.studyTarget || "";
+      const dInp = document.getElementById("exam-date-picker");
+      if (dInp && document.activeElement !== dInp) dInp.value = state.examDate || "";
+
+      const dailyMins = Math.max(5, Math.min(240, Number(state.dailyTargetMins) || 30));
+      const badge = document.getElementById("days-left-badge");
+      if (badge) {
+        if (state.examDate) {
+          const now = new Date(); now.setHours(0, 0, 0, 0);
+          const diff = Math.round((new Date(state.examDate + "T00:00:00") - now) / 86400000);
+          badge.textContent = diff > 0 ? `${diff}d left • ${dailyMins} mins/day` : diff === 0 ? "Exam day is today" : `${dailyMins} mins/day • No cramming`;
+        } else {
+          badge.textContent = `${dailyMins} mins/day • No cramming`;
+        }
+      }
+
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setTxt("stat-red", state.topics.filter((t) => t.status === "red").length);
+      setTxt("stat-yellow", state.topics.filter((t) => t.status === "yellow").length);
+      setTxt("stat-green", state.topics.filter((t) => t.status === "green").length);
+      const streak = computeStreak(), score = computeReadinessScore();
+      setTxt("stat-streak", `${streak} ${streak === 1 ? "Day" : "Days"}`);
+      const bar = document.getElementById("readiness-bar");
+      if (bar) bar.style.width = `${score}%`;
+      setTxt("readiness-pct", `${score}%`);
+    }
+
+    function renderTabs() {
+      const map = {
+        audit: "tab-view-audit",
+        flashcards: "tab-view-flashcards",
+        blurting: "tab-view-blurting",
+        mistakes: "tab-view-mistakes",
+        backup: "tab-view-backup"
+      };
+      const activeId = map[state.activeTab] || "tab-view-audit";
+      document.querySelectorAll(".toolkit-view").forEach((view) => {
+        view.classList.toggle("hidden", view.id !== activeId);
+      });
+      document.querySelectorAll(".toolkit-nav-btn").forEach((btn) => {
+        const isActive = btn.dataset.toolkitTab === state.activeTab;
+        btn.classList.toggle("bg-forest-900", isActive);
+        btn.classList.toggle("text-cream-50", isActive);
+        btn.classList.toggle("text-forest-950", !isActive);
+      });
+    }
+
+    function renderTopics() {
+      const filterEl = document.getElementById("topic-status-filter");
+      if (filterEl && document.activeElement !== filterEl) filterEl.value = state.topicFilter || "all";
+      const list = document.getElementById("audit-topics-list");
+      if (!list) return;
+
+      const items = state.topics.filter((t) => state.topicFilter === "all" || t.status === state.topicFilter);
+      if (!items.length) {
+        list.innerHTML = `<div class="rounded-2xl bg-cream-100 border border-cream-300 p-4 text-xs text-forest-700 text-center">No topics match this filter yet. Add one above.</div>`;
+        return;
+      }
+      const badge = {
+        red: "bg-red-100 text-red-950 border-red-300",
+        yellow: "bg-amber-100 text-amber-950 border-amber-300",
+        green: "bg-emerald-100 text-emerald-950 border-emerald-300"
+      };
+      list.innerHTML = items.map((t) => `
+        <div class="rounded-2xl bg-cream-50 border border-cream-300 p-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div class="min-w-0 flex-1">
+            <p class="text-sm font-extrabold text-forest-950 break-words">${escapeHtml(t.title)}</p>
+            <div class="flex flex-wrap items-center gap-3 mt-1.5 text-xs text-forest-800">
+              <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" data-spaced="${t.id}:d3" ${t.d3 ? "checked" : ""} class="accent-forest-900" /> D3</label>
+              <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" data-spaced="${t.id}:d7" ${t.d7 ? "checked" : ""} class="accent-forest-900" /> D7</label>
+              <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" data-spaced="${t.id}:d12" ${t.d12 ? "checked" : ""} class="accent-forest-900" /> D12</label>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            ${["red", "yellow", "green"].map((st) => `
+              <button type="button" data-set-status="${t.id}:${st}" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold border capitalize ${t.status === st ? badge[st] : "bg-cream-100 text-forest-800 border-cream-300"}">${st}</button>
+            `).join("")}
+            <button type="button" data-del-topic="${t.id}" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold border border-red-200 bg-red-50 text-red-900">✕</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function getFilteredFlashcards() {
+      if (state.deckFilter === "all") return state.flashcards;
+      return state.flashcards.filter((c) => (c.deck || "General") === state.deckFilter);
+    }
+
+    function renderFlashcards() {
+      const decks = [...new Set(state.flashcards.map((c) => c.deck || "General"))];
+      const sel = document.getElementById("flashcard-deck-filter");
+      if (sel) {
+        const cur = state.deckFilter || "all";
+        sel.innerHTML = `<option value="all">All Decks</option>` + decks.map((d) => `<option value="${escapeHtml(d)}" ${d === cur ? "selected" : ""}>${escapeHtml(d)}</option>`).join("");
+      }
+
+      const pool = getFilteredFlashcards();
+      const mastered = state.flashcards.filter((c) => c.mastered).length;
+      const struggling = state.flashcards.length - mastered;
+      const sum = document.getElementById("fc-queue-summary");
+      if (sum) sum.textContent = `${struggling} Still Struggling • ${mastered} Mastered`;
+
+      if (!pool.length) {
+        state.currentCardIndex = 0;
+        const q = document.getElementById("fc-front-question"), a = document.getElementById("fc-back-answer"), p = document.getElementById("fc-position-label");
+        if (q) q.textContent = "No flashcards in this deck yet.";
+        if (a) a.textContent = "Add a card below to start testing.";
+        if (p) p.textContent = "Card 0 of 0";
+        return;
+      }
+
+      state.currentCardIndex = ((state.currentCardIndex % pool.length) + pool.length) % pool.length;
+      const card = pool[state.currentCardIndex];
+      cardIsFlipped = false;
+      hintShown = false;
+      document.getElementById("flashcard-flipper")?.classList.remove("flipped");
+      document.getElementById("fc-hint-banner")?.classList.add("hidden");
+      document.getElementById("fc-user-guess-box")?.classList.add("hidden");
+      const hb = document.getElementById("btn-fc-toggle-hint");
+      if (hb) hb.textContent = "Show Hint";
+
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setTxt("fc-deck-tag", card.deck || "General");
+      setTxt("fc-position-label", `Card ${state.currentCardIndex + 1} of ${pool.length}`);
+      setTxt("fc-front-question", card.question);
+      setTxt("fc-back-answer", card.answer);
+      setTxt("fc-mastery-tag", card.mastered ? "Mastered" : "Active");
+      setTxt("fc-hint-text", card.hint || "No hint provided.");
+    }
+
+    function renderBlurtWorksheet() {
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = v || ""; };
+      setVal("input-blurt-topic", state.blurtTopic);
+      setVal("textarea-blurt-dump", state.blurtDump);
+      setVal("textarea-feynman-explain", state.feynmanExplain);
+      setVal("textarea-blurt-gaps", state.blurtGaps);
+      const dump = document.getElementById("textarea-blurt-dump");
+      if (dump) { dump.classList.toggle("blurt-hidden", blurtIsHidden); dump.classList.toggle("blurt-visible", !blurtIsHidden); }
+      const btn = document.getElementById("btn-toggle-blurt-blur");
+      if (btn) btn.textContent = blurtIsHidden ? "Show Text" : "Hide Text";
+    }
+
+    function renderMistakes() {
+      const list = document.getElementById("mistake-entries-list");
+      if (!list) return;
+      if (!state.mistakes.length) {
+        list.innerHTML = `<div class="rounded-2xl bg-cream-100 border border-cream-300 p-4 text-xs text-forest-700 text-center">No mistakes logged yet. Every miss turned into a Fix Rule is free marks.</div>`;
+        return;
+      }
+      list.innerHTML = state.mistakes.map((m) => `
+        <div class="rounded-2xl bg-cream-50 border border-cream-300 p-4 flex flex-wrap items-start justify-between gap-3">
+          <div class="space-y-1 min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-cream-200 text-forest-950">${escapeHtml(m.reason)}</span>
+              ${m.patched ? `<span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-950">Patched</span>` : ""}
+            </div>
+            <p class="text-sm font-extrabold text-forest-950 break-words">${escapeHtml(m.question)}</p>
+            <p class="text-xs text-forest-800 break-words">Fix Rule: ${escapeHtml(m.fix)}</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" data-toggle-patched="${m.id}" class="px-3 py-1.5 rounded-xl border border-cream-300 bg-cream-100 text-xs font-extrabold text-forest-950">${m.patched ? "Unpatch" : "Mark Patched"}</button>
+            <button type="button" data-del-mistake="${m.id}" class="px-2.5 py-1.5 rounded-xl border border-red-200 bg-red-50 text-xs font-extrabold text-red-900">✕</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderAiPrompts() {
+      const box = document.getElementById("ai-prompts-container");
+      if (!box) return;
+      box.innerHTML = AI_PROMPTS.map((p, idx) => `
+        <div class="rounded-2xl bg-cream-100 border border-cream-300 p-4 flex flex-col justify-between gap-3">
+          <div>
+            <h5 class="text-sm font-extrabold text-forest-950">${escapeHtml(p.title)}</h5>
+            <pre class="mt-2 text-xs text-forest-800 whitespace-pre-wrap font-sans bg-cream-50 border border-cream-200 rounded-xl p-2.5">${escapeHtml(p.prompt)}</pre>
+          </div>
+          <button type="button" data-copy-prompt="${idx}" class="self-start px-3.5 py-1.5 rounded-xl bg-forest-900 text-cream-50 text-xs font-extrabold">Copy Prompt</button>
+        </div>
+      `).join("");
+    }
+
+    function openReportModal() {
+      const done = state.completedDays.length;
+      const r = state.topics.filter((t) => t.status === "red").length;
+      const y = state.topics.filter((t) => t.status === "yellow").length;
+      const g = state.topics.filter((t) => t.status === "green").length;
+      const mastered = state.flashcards.filter((c) => c.mastered).length;
+      const patched = state.mistakes.filter((m) => m.patched).length;
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+
+      setTxt("report-subject-line", `Subject / Exam: ${state.studyTarget || "General Exam Prep"}`);
+      setTxt("rep-days", `${done}/14`);
+      setTxt("rep-streak", `${computeStreak()} Days`);
+      setTxt("rep-readiness", `${computeReadinessScore()}%`);
+      setTxt("rep-topics-breakdown", `${r}R • ${y}Y • ${g}G`);
+      setTxt("rep-cards-mastered", `${mastered}/${state.flashcards.length}`);
+      setTxt("rep-mistakes-patched", `${patched}/${state.mistakes.length}`);
+      setTxt("report-reflection-quote", state.dayNotes[state.activeDay] || "No reflection logged for this day yet.");
+      setTxt("report-encouragement", done >= 10 ? "Strong momentum—keep retrieval tight and sleep early." : "Consistent 25-minute recall blocks compound fast.");
+      document.getElementById("report-modal-backdrop")?.classList.remove("hidden");
+    }
+
+    function openSettingsModal() {
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v ?? ""; };
+      setVal("settings-subject-input", state.studyTarget);
+      setVal("settings-exam-date", state.examDate);
+      setVal("settings-daily-mins", state.dailyTargetMins || 30);
+      const setChk = (id, v) => { const el = document.getElementById(id); if (el) el.checked = Boolean(v); };
+      setChk("settings-sound-toggle", state.soundOn);
+      setChk("settings-guide-toggle", state.guideExpanded);
+      setChk("settings-focus-toggle", focusModeEnabled);
+      document.getElementById("settings-modal-backdrop")?.classList.remove("hidden");
+    }
+
+    function renderAll() {
+      renderHeader();
+      renderActiveDay();
+      renderGuideAndTargetBar();
+      renderTabs();
+      renderTopics();
+      renderFlashcards();
+      renderBlurtWorksheet();
+      renderMistakes();
+      renderAiPrompts();
+    }
+
+    function bindEvents() {
+      const on = (id, ev, fn) => { const el = document.getElementById(id); if (el) el.addEventListener(ev, fn); };
+
+      on("sound-toggle-btn", "click", () => { state.soundOn = !state.soundOn; saveState(); renderHeader(); playSfx("tap"); });
+      on("music-drawer-btn", "click", () => { document.getElementById("music-drawer")?.classList.toggle("hidden"); updateMusicUI(); });
+      document.querySelectorAll(".soundscape-btn").forEach((b) => b.addEventListener("click", () => startAmbientAudio(b.dataset.soundscape)));
+      on("music-play-pause-btn", "click", () => isAmbientPlaying ? stopAmbientAudio() : startAmbientAudio(selectedSoundscape));
+      on("music-volume-slider", "input", (e) => {
+        ambientVolume = Number(e.target.value) / 100;
+        const pct = document.getElementById("music-volume-pct");
+        if (pct) pct.textContent = `${e.target.value}%`;
+        if (ambientGain && audioCtx) ambientGain.gain.setTargetAtTime(ambientVolume * 0.35, audioCtx.currentTime, 0.04);
+      });
+
+      on("focus-mode-btn", "click", () => {
+        focusModeEnabled = !focusModeEnabled;
+        document.body.classList.toggle("focus-mode-active", focusModeEnabled);
+        showToast(focusModeEnabled ? "Focus mode on" : "Focus mode off");
+      });
+
+      on("timer-drawer-btn", "click", () => { document.getElementById("timer-drawer")?.classList.toggle("hidden"); syncTimerDisplay(); });
+      on("timer-start-btn", "click", toggleTimerRun);
+      on("timer-reset-btn", "click", resetTimerRun);
+      on("custom-timer-form", "submit", (e) => { e.preventDefault(); setTimerMinutes(document.getElementById("custom-timer-mins")?.value, "Custom Timer"); });
+      document.querySelectorAll(".preset-timer-btn").forEach((b) => b.addEventListener("click", () => setTimerMinutes(b.dataset.mins, b.dataset.label)));
+
+      on("btn-welcome-start", "click", () => { document.getElementById("welcome-banner")?.classList.add("hidden"); document.getElementById("active-day-mission-card")?.scrollIntoView({ behavior: "smooth" }); });
+      on("btn-welcome-dismiss", "click", () => document.getElementById("welcome-banner")?.classList.add("hidden"));
+
+      on("toggle-guide-btn", "click", () => { state.guideExpanded = !state.guideExpanded; saveState(); renderGuideAndTargetBar(); playSfx("tap"); });
+      on("study-target-input", "input", (e) => { state.studyTarget = e.target.value; saveState(); });
+      on("exam-date-picker", "change", (e) => { state.examDate = e.target.value; saveState(); renderGuideAndTargetBar(); });
+
+      document.querySelectorAll(".quick-audit-btn").forEach((b) => b.addEventListener("click", () => {
+        state.topicFilter = b.dataset.filter || "all";
+        state.activeTab = "audit";
+        saveState(); renderTabs(); renderTopics();
+      }));
+
+      on("day-checklist-container", "change", (e) => {
+        const cb = e.target.closest("[data-step-idx]");
+        if (!cb) return;
+        const idx = Number(cb.dataset.stepIdx);
+        const dayNum = normalizeDayNumber(state.activeDay);
+        state.checkedSteps[dayNum] = state.checkedSteps[dayNum] || [];
+        state.checkedSteps[dayNum][idx] = cb.checked;
+        saveState(); renderActiveDay(); playSfx("tap");
+      });
+
+      on("daily-reflection-input", "input", (e) => {
+        state.dayNotes[normalizeDayNumber(state.activeDay)] = e.target.value;
+        saveState();
+      });
+
+      on("btn-prev-day", "click", () => { state.activeDay = normalizeDayNumber(state.activeDay - 1); saveState(); renderActiveDay(); playSfx("tap"); });
+      on("btn-next-day", "click", () => { state.activeDay = normalizeDayNumber(state.activeDay + 1); saveState(); renderActiveDay(); playSfx("tap"); });
+
+      on("btn-complete-day", "click", () => {
+        const dayNum = normalizeDayNumber(state.activeDay);
+        const idx = state.completedDays.indexOf(dayNum);
+        if (idx === -1) { state.completedDays.push(dayNum); state.completedDays.sort((a, b) => a - b); playSfx("complete"); showToast(`Day ${dayNum} completed`); }
+        else { state.completedDays.splice(idx, 1); playSfx("tap"); showToast(`Day ${dayNum} unmarked`); }
+        saveState(); renderHeader(); renderActiveDay(); renderGuideAndTargetBar();
+      });
+
+      on("btn-day-tool-shortcut", "click", () => {
+        const act = CURRICULUM[normalizeDayNumber(state.activeDay) - 1]?.shortcutAction;
+        if (!act) return;
+        if (act.tab) { state.activeTab = act.tab; saveState(); renderTabs(); document.getElementById("tab-view-" + act.tab)?.scrollIntoView({ behavior: "smooth", block: "nearest" }); }
+        if (act.type === "blurt5m") { document.getElementById("timer-drawer")?.classList.remove("hidden"); setTimerMinutes(5, "5m Blurt Drill"); toggleTimerRun(); }
+        else if (act.type === "timer") { document.getElementById("timer-drawer")?.classList.remove("hidden"); setTimerMinutes(act.mins, act.label); toggleTimerRun(); }
+        else if (act.type === "report") openReportModal();
+      });
+
+      document.querySelectorAll(".toolkit-nav-btn").forEach((b) =>
+        b.addEventListener("click", () => { state.activeTab = b.dataset.toolkitTab; saveState(); renderTabs(); playSfx("tap"); })
+      );
+
+      on("topic-status-filter", "change", (e) => { state.topicFilter = e.target.value; saveState(); renderTopics(); });
+      on("form-add-topic", "submit", (e) => {
+        e.preventDefault();
+        const inp = document.getElementById("input-topic-title");
+        const title = inp?.value.trim(); if (!title) return;
+        state.topics.unshift({ id: "tp_" + Date.now(), title, status: document.getElementById("select-topic-status")?.value || "red", d3: false, d7: false, d12: false });
+        inp.value = "";
+        saveState(); renderTopics(); renderGuideAndTargetBar(); renderHeader(); showToast("Topic added");
+      });
+
+      on("audit-topics-list", "click", (e) => {
+        const st = e.target.closest("[data-set-status]")?.dataset.setStatus;
+        if (st) { const [id, status] = st.split(":"); const t = state.topics.find((x) => x.id === id); if (t) { t.status = status; saveState(); renderTopics(); renderGuideAndTargetBar(); renderHeader(); } return; }
+        const del = e.target.closest("[data-del-topic]")?.dataset.delTopic;
+        if (del) { state.topics = state.topics.filter((x) => x.id !== del); saveState(); renderTopics(); renderGuideAndTargetBar(); renderHeader(); }
+      });
+      on("audit-topics-list", "change", (e) => {
+        const sp = e.target.closest("[data-spaced]")?.dataset.spaced; if (!sp) return;
+        const [id, field] = sp.split(":"); const t = state.topics.find((x) => x.id === id); if (t) { t[field] = e.target.checked; saveState(); }
+      });
+
+      const flipCard = () => {
+        const pool = getFilteredFlashcards(); if (!pool.length) return;
+        cardIsFlipped = !cardIsFlipped;
+        document.getElementById("flashcard-flipper")?.classList.toggle("flipped", cardIsFlipped);
+        const guess = document.getElementById("flashcard-self-test-input")?.value.trim();
+        const box = document.getElementById("fc-user-guess-box");
+        if (cardIsFlipped && guess && box) { document.getElementById("fc-user-guess-text").textContent = guess; box.classList.remove("hidden"); }
+        else if (box) { box.classList.add("hidden"); }
+        playSfx("flip");
+      };
+      on("flashcard-flipper", "click", flipCard);
+      on("btn-fc-flip", "click", flipCard);
+      on("btn-fc-toggle-hint", "click", () => {
+        hintShown = !hintShown;
+        document.getElementById("fc-hint-banner")?.classList.toggle("hidden", !hintShown);
+        const b = document.getElementById("btn-fc-toggle-hint"); if (b) b.textContent = hintShown ? "Hide Hint" : "Show Hint";
+      });
+      on("flashcard-deck-filter", "change", (e) => { state.deckFilter = e.target.value; state.currentCardIndex = 0; saveState(); renderFlashcards(); });
+      on("btn-fc-shuffle", "click", () => {
+        for (let i = state.flashcards.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [state.flashcards[i], state.flashcards[j]] = [state.flashcards[j], state.flashcards[i]]; }
+        state.currentCardIndex = 0; saveState(); renderFlashcards(); showToast("Deck shuffled");
+      });
+      on("btn-fc-prev", "click", () => { const p = getFilteredFlashcards(); if (p.length) { state.currentCardIndex = (state.currentCardIndex - 1 + p.length) % p.length; renderFlashcards(); } });
+      on("btn-fc-next", "click", () => { const p = getFilteredFlashcards(); if (p.length) { state.currentCardIndex = (state.currentCardIndex + 1) % p.length; renderFlashcards(); } });
+      const rateCard = (mastered) => {
+        const p = getFilteredFlashcards(), c = p[state.currentCardIndex]; if (!c) return;
+        c.mastered = mastered;
+        if (!mastered) state.flashcards = [c, ...state.flashcards.filter((x) => x.id !== c.id)];
+        const inp = document.getElementById("flashcard-self-test-input"); if (inp) inp.value = "";
+        const nextPool = getFilteredFlashcards();
+        state.currentCardIndex = nextPool.length ? (state.currentCardIndex + 1) % nextPool.length : 0;
+        saveState(); renderFlashcards(); renderGuideAndTargetBar(); renderHeader();
+      };
+      on("btn-fc-struggling", "click", () => rateCard(false));
+      on("btn-fc-got-it", "click", () => rateCard(true));
+      on("btn-fc-delete", "click", () => { const p = getFilteredFlashcards(), c = p[state.currentCardIndex]; if (!c) return; state.flashcards = state.flashcards.filter((x) => x.id !== c.id); saveState(); renderFlashcards(); renderGuideAndTargetBar(); renderHeader(); });
+      on("form-add-flashcard", "submit", (e) => {
+        e.preventDefault();
+        const q = document.getElementById("input-fc-question")?.value.trim(), a = document.getElementById("input-fc-answer")?.value.trim(); if (!q || !a) return;
+        state.flashcards.push({ id: "fc_" + Date.now(), deck: document.getElementById("input-fc-deck")?.value.trim() || "General", question: q, answer: a, hint: document.getElementById("input-fc-hint")?.value.trim() || "", mastered: false });
+        ["input-fc-question", "input-fc-answer", "input-fc-hint"].forEach((id) => { const el = document.getElementById(id); if (el) el.value = ""; });
+        state.deckFilter = "all"; state.currentCardIndex = state.flashcards.length - 1;
+        saveState(); renderFlashcards(); renderGuideAndTargetBar(); renderHeader(); showToast("Flashcard added");
+      });
+
+      on("btn-start-5m-blurt", "click", () => { document.getElementById("timer-drawer")?.classList.remove("hidden"); setTimerMinutes(5, "5m Blurt Drill"); toggleTimerRun(); });
+      on("btn-toggle-blurt-blur", "click", () => { blurtIsHidden = !blurtIsHidden; renderBlurtWorksheet(); });
+      [["input-blurt-topic", "blurtTopic"], ["textarea-blurt-dump", "blurtDump"], ["textarea-feynman-explain", "feynmanExplain"], ["textarea-blurt-gaps", "blurtGaps"]].forEach(([id, k]) =>
+        on(id, "input", (e) => { state[k] = e.target.value; saveState(); })
+      );
+      on("btn-clear-blurt", "click", () => { state.blurtTopic = state.blurtDump = state.feynmanExplain = state.blurtGaps = ""; blurtIsHidden = false; saveState(); renderBlurtWorksheet(); });
+
+      on("form-add-mistake", "submit", (e) => {
+        e.preventDefault();
+        const q = document.getElementById("input-mistake-q")?.value.trim(), fix = document.getElementById("input-mistake-fix")?.value.trim(); if (!q || !fix) return;
+        state.mistakes.unshift({ id: "ms_" + Date.now(), question: q, reason: document.getElementById("select-mistake-reason")?.value || "Memory Gap", fix, patched: false });
+        ["input-mistake-q", "input-mistake-fix"].forEach((id) => { const el = document.getElementById(id); if (el) el.value = ""; });
+        saveState(); renderMistakes(); renderGuideAndTargetBar(); renderHeader();
+      });
+      on("mistake-entries-list", "click", (e) => {
+        const p = e.target.closest("[data-toggle-patched]")?.dataset.togglePatched;
+        if (p) { const m = state.mistakes.find((x) => x.id === p); if (m) { m.patched = !m.patched; saveState(); renderMistakes(); renderGuideAndTargetBar(); renderHeader(); } return; }
+        const d = e.target.closest("[data-del-mistake]")?.dataset.delMistake;
+        if (d) { state.mistakes = state.mistakes.filter((x) => x.id !== d); saveState(); renderMistakes(); renderGuideAndTargetBar(); renderHeader(); }
+      });
+
+      on("ai-prompts-container", "click", (e) => {
+        const btn = e.target.closest("[data-copy-prompt]"); if (!btn) return;
+        const p = AI_PROMPTS[Number(btn.dataset.copyPrompt)]; if (!p) return;
+        copyTextSafe(p.prompt, () => showToast("Prompt copied"));
+      });
+
+      const exportBackup = () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob), a = document.createElement("a");
+        a.href = url; a.download = "14-day-active-recall-progress.json"; a.click(); URL.revokeObjectURL(url);
+      };
+      on("btn-download-backup", "click", exportBackup);
+      on("settings-export-btn", "click", exportBackup);
+      on("input-restore-backup", "change", (e) => {
+        const file = e.target.files?.[0]; if (!file) return;
+        const r = new FileReader();
+        r.onload = () => {
+          try { state = { ...cloneDefaultState(), ...JSON.parse(r.result) }; state.activeDay = normalizeDayNumber(state.activeDay); saveState(); renderAll(); showToast("Backup restored"); }
+          catch { showToast("Invalid backup file"); }
+        };
+        r.readAsText(file); e.target.value = "";
+      });
+      on("btn-clear-samples", "click", () => { state.topics = []; state.flashcards = []; state.currentCardIndex = 0; state.deckFilter = "all"; saveState(); renderAll(); playSfx("tap"); showToast("Samples cleared"); });
+      on("btn-load-samples", "click", () => { state.topics = JSON.parse(JSON.stringify(SAMPLE_TOPICS)); state.flashcards = JSON.parse(JSON.stringify(SAMPLE_FLASHCARDS)); state.currentCardIndex = 0; state.deckFilter = "all"; saveState(); renderAll(); playSfx("tap"); showToast("Starter samples loaded"); });
+
+      let armedReset = false, resetTimer = null;
+      const resetBtn = document.getElementById("btn-reset-all-data");
+      resetBtn?.addEventListener("click", () => {
+        if (!armedReset) {
+          armedReset = true; resetBtn.textContent = "Tap Again to Confirm Reset";
+          clearTimeout(resetTimer); resetTimer = setTimeout(() => { armedReset = false; resetBtn.textContent = "Reset All Data"; }, 3500);
+        } else {
+          armedReset = false; stopAmbientAudio();
+          localStorage.removeItem(STORAGE_KEY);
+          state = cloneDefaultState();
+          renderAll(); resetBtn.textContent = "Reset All Data"; playSfx("tap"); showToast("Planner reset");
+        }
+      });
+
+      on("open-report-btn", "click", openReportModal);
+      on("btn-close-report", "click", () => document.getElementById("report-modal-backdrop")?.classList.add("hidden"));
+      on("btn-print-report", "click", () => window.print());
+      on("btn-copy-report-summary", "click", () => {
+        const txt = `${document.getElementById("report-subject-line")?.textContent} | Days: ${document.getElementById("rep-days")?.textContent} | Readiness: ${document.getElementById("rep-readiness")?.textContent} | Topics: ${document.getElementById("rep-topics-breakdown")?.textContent}`;
+        copyTextSafe(txt, () => showToast("Summary copied"));
+      });
+
+      on("open-settings-btn", "click", openSettingsModal);
+      on("btn-close-settings-top", "click", () => document.getElementById("settings-modal-backdrop")?.classList.add("hidden"));
+      on("btn-close-settings-done", "click", () => {
+        state.studyTarget = document.getElementById("settings-subject-input")?.value.trim() || "";
+        state.examDate = document.getElementById("settings-exam-date")?.value || "";
+        state.dailyTargetMins = Math.max(5, Math.min(240, Number(document.getElementById("settings-daily-mins")?.value) || 30));
+        state.soundOn = Boolean(document.getElementById("settings-sound-toggle")?.checked);
+        state.guideExpanded = Boolean(document.getElementById("settings-guide-toggle")?.checked);
+        focusModeEnabled = Boolean(document.getElementById("settings-focus-toggle")?.checked);
+        document.body.classList.toggle("focus-mode-active", focusModeEnabled);
+        saveState(); renderAll();
+        document.getElementById("settings-modal-backdrop")?.classList.add("hidden");
+      });
+      on("settings-open-backup-tab-btn", "click", () => {
+        document.getElementById("settings-modal-backdrop")?.classList.add("hidden");
+        state.activeTab = "backup"; saveState(); renderTabs();
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      renderAll();
+      bindEvents();
+      syncTimerDisplay();
+      updateMusicUI();
+    });
+  </script>
+</body>
+</html>
